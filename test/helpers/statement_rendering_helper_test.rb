@@ -67,4 +67,13 @@ class StatementRenderingHelperTest < ActionView::TestCase
       assert_equal "", render_statement(markdown)
     end
   end
+
+  test "renders GFM tables, strikethrough and autolinks alongside math" do
+    html = render_statement("| n | $n^2$ |\n|:--|--:|\n| 2 | $4$ |\n\n~~wrong~~ see https://example.com")
+
+    assert_includes html, "<table>"
+    assert_includes html, %(<th align="right"><span data-math-style="inline">n^2</span></th>)
+    assert_includes html, "<del>wrong</del>"
+    assert_includes html, %(<a href="https://example.com">https://example.com</a>)
+  end
 end
