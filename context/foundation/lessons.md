@@ -1,0 +1,4 @@
+# Lessons — accrued warnings and load-bearing decisions (append-only)
+
+## Rails `sanitize` strips `data-*` attributes — 2026-12-01
+The plan review of `project-and-statement` found that Rails' default `sanitize` allowlist drops `data-*` attributes, including the `data-math-style` marker commonmarker puts on math spans, so KaTeX would have nothing to render. **Why:** the failure is silent, because math just shows as plain text, and every future surface that renders stored or AI-generated HTML (statements, proof steps, Hints, reviews) goes through the same sanitiser. **How to apply:** whenever HTML is sanitised and a Stimulus controller or a renderer relies on a marker attribute, pass an explicit `tags:`/`attributes:` allowlist that names that attribute, and add a test asserting it survives sanitising.
