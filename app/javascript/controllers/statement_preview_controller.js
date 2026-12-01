@@ -30,19 +30,23 @@ export default class extends Controller {
       })
       if (response.ok) {
         this.outputTarget.innerHTML = await response.text()
+      } else if (response.status === 422) {
+        // An expired CSRF token: the meta tag will not change until the page reloads.
+        this.showUnavailable("HTTP 422", "Reload the page to retry.")
       } else {
         this.showUnavailable(`HTTP ${response.status}`)
       }
     } catch (error) {
-      if (error.name !== "AbortError") throw error
+      if (error.name === "AbortError") return
+      this.showUnavailable("network error")
     }
   }
 
   // Replaces the stale preview so it never looks current after a failed request.
-  showUnavailable(reason) {
+  showUnavailable(reason, hint = "Keep typing to retry.") {
     const message = document.createElement("p")
     message.className = "text-sm text-gray-500"
-    message.textContent = `Preview unavailable (${reason}). Keep typing to retry.`
+    message.textContent = `Preview unavailable (${reason}). ${hint}`
     this.outputTarget.replaceChildren(message)
   }
 
