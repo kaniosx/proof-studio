@@ -11,6 +11,4 @@
   <p class="mb-6 whitespace-pre-line text-gray-700"><%= @research_document.description %></p>
 <% end %>
 
-<section id="statement" class="space-y-3" data-controller="math">
-  <%= render_statement(@research_document.statement) %>
-</section>
+<%= render "statement", statement: @research_document.statement, id: "statement" %>
