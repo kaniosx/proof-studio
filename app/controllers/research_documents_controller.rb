@@ -32,7 +32,9 @@ class ResearchDocumentsController < ApplicationController
 
   # Renders an unsaved statement through the same renderer as #show; persists nothing.
   def preview
-    render partial: "statement", locals: { statement: params[:statement] }
+    statement = params[:statement]
+    statement = "" unless statement.is_a?(String)
+    render partial: "statement", locals: { statement: }
   end
 
   private

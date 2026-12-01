@@ -103,6 +103,17 @@ class ResearchDocumentsFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the preview treats a non-string statement as empty instead of failing" do
+    project = projects(:goldbach)
+
+    post preview_project_research_documents_path(project), params: "statement[]=a&statement[]=b"
+    assert_response :success
+    assert_select "[data-math-style]", count: 0
+
+    post preview_project_research_documents_path(project), params: { statement: { a: "b" } }
+    assert_response :success
+  end
+
   test "the new form shows an empty preview" do
     get new_project_research_document_path(projects(:goldbach))
     assert_response :success
