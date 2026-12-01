@@ -1,24 +1,20 @@
-# README
+# Proof Studio
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+AI-assisted mathematical reasoning workspace. Product and design docs live in [`docs/`](docs/README.md).
 
-Things you may want to cover:
+Runs locally for a single user (no sign-in). Rails 8.1, SQLite, Hotwire, Tailwind, KaTeX.
 
-* Ruby version
+## Setup
 
-* System dependencies
+```sh
+bin/setup   # install gems, prepare the database
+bin/dev     # app on http://localhost:3000 with the Tailwind watcher
+```
 
-* Configuration
+## Checks
 
-* Database creation
+```sh
+bin/ci      # rubocop, security audits, brakeman, unit/integration and system tests
+```
 
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+System tests need Google Chrome. The gem and importmap audits need network access.
