@@ -1,0 +1,8 @@
+<% content_for :title, "Edit document" %>
+
+<p class="mb-2"><%= link_to "← #{@project.name}", @project, class: "text-gray-600" %></p>
+
+<h1 class="mb-6 text-2xl font-bold">Edit document</h1>
+
+<%= render "form", research_document: @research_document, submit_label: "Update document",
+      cancel_path: project_research_document_path(@project, @research_document) %>

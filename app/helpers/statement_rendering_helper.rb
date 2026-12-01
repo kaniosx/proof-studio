@@ -16,6 +16,9 @@ module StatementRenderingHelper
   ALLOWED_ATTRIBUTES = %w[data-math-style href title].freeze
 
   def render_statement(markdown)
+    # Guards nil and nil.to_s (US-ASCII ""), which commonmarker rejects; empty forms preview blank.
+    return "".html_safe if markdown.blank?
+
     html = Commonmarker.to_html(markdown, options: MARKDOWN_OPTIONS)
     sanitize(html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
   end

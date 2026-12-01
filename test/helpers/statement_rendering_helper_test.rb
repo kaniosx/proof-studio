@@ -61,4 +61,10 @@ class StatementRenderingHelperTest < ActionView::TestCase
     assert_not_includes html, "javascript:"
     assert_includes html, '<a href="https://example.com">safe</a>'
   end
+
+  test "renders nil or blank input as an empty string" do
+    [ nil, nil.to_s, "", "  \n " ].each do |markdown|
+      assert_equal "", render_statement(markdown)
+    end
+  end
 end

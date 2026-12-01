@@ -1,8 +1,8 @@
 class ResearchDocumentsController < ApplicationController
   before_action :set_project
+  before_action :set_research_document, only: %i[show edit update]
 
   def show
-    @research_document = @project.research_documents.find(params[:id])
   end
 
   def new
@@ -19,9 +19,29 @@ class ResearchDocumentsController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @research_document.update(research_document_params)
+      redirect_to [ @project, @research_document ], notice: "Document updated."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  # Renders an unsaved statement through the same renderer as #show; persists nothing.
+  def preview
+    render partial: "statement", locals: { statement: params[:statement] }
+  end
+
   private
     def set_project
       @project = Project.find(params[:project_id])
+    end
+
+    def set_research_document
+      @research_document = @project.research_documents.find(params[:id])
     end
 
     def research_document_params

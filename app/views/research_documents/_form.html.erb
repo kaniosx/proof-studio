@@ -1,0 +1,34 @@
+<%= form_with model: [ @project, research_document ], class: "space-y-4",
+      data: { controller: "statement-preview", statement_preview_url_value: preview_project_research_documents_path(@project) } do |form| %>
+  <%= render "shared/form_errors", record: research_document %>
+
+  <div>
+    <%= form.label :title, class: "block font-medium" %>
+    <%= form.text_field :title, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= form.label :statement, class: "block font-medium" %>
+    <p class="text-sm text-gray-600">Markdown with LaTeX math, e.g. <code>$x^2$</code>.</p>
+    <%= form.text_area :statement, rows: 8, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2 font-mono",
+          data: { statement_preview_target: "input", action: "statement-preview#update" } %>
+  </div>
+
+  <div>
+    <h2 class="font-medium">Preview</h2>
+    <div id="statement_preview" class="mt-1 min-h-12 rounded border border-dashed border-gray-300 px-3 py-2"
+         data-statement-preview-target="output" aria-live="polite">
+      <%= render "statement", statement: research_document.statement %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block font-medium" %>
+    <%= form.text_area :description, rows: 3, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= form.submit submit_label, class: "rounded bg-blue-600 px-4 py-2 text-white" %>
+    <%= link_to "Cancel", cancel_path, class: "text-gray-600" %>
+  </div>
+<% end %>
