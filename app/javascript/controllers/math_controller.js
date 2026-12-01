@@ -5,7 +5,9 @@ import katex from "katex"
 export default class extends Controller {
   connect() {
     this.element.querySelectorAll("[data-math-style]").forEach((element) => {
-      katex.render(element.textContent, element, {
+      // Turbo's cache restores already-rendered KaTeX; keep the TeX source outside the rendered output.
+      element.dataset.mathSource ??= element.textContent
+      katex.render(element.dataset.mathSource, element, {
         throwOnError: false,
         displayMode: element.dataset.mathStyle === "display"
       })

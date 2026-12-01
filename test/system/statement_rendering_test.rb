@@ -72,6 +72,21 @@ class StatementRenderingTest < ApplicationSystemTestCase
     assert_nil page.evaluate_script("window.pwned")
   end
 
+  test "math survives Turbo restoring the page from its cache" do
+    document = create_document("Let $x^2 + y$ hold.")
+
+    visit project_research_document_path(document.project, document)
+    assert_selector "#statement .katex", count: 1
+    click_on "Edit"
+    assert_text "Edit document"
+    page.go_back
+
+    within "#statement" do
+      assert_selector ".katex", count: 1
+      assert_selector ".katex-mathml annotation", exact_text: "x^2 + y", visible: :all
+    end
+  end
+
   private
     def create_document(statement)
       projects(:goldbach).research_documents.create!(title: "Rendering", statement: statement)
