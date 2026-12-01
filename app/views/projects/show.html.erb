@@ -1,0 +1,24 @@
+<% content_for :title, @project.name %>
+
+<p class="mb-2"><%= link_to "← Projects", projects_path, class: "text-gray-600" %></p>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-bold"><%= @project.name %></h1>
+  <%= link_to "New document", new_project_research_document_path(@project), class: "rounded bg-blue-600 px-4 py-2 text-white" %>
+</div>
+
+<% if @project.description.present? %>
+  <p class="mb-6 whitespace-pre-line text-gray-700"><%= @project.description %></p>
+<% end %>
+
+<h2 class="mb-2 text-lg font-semibold">Documents</h2>
+
+<% if @research_documents.any? %>
+  <ul class="divide-y divide-gray-200">
+    <% @research_documents.each do |research_document| %>
+      <li class="py-3"><%= link_to research_document.title, [ @project, research_document ], class: "text-blue-700 hover:underline" %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="text-gray-600">No documents yet.</p>
+<% end %>

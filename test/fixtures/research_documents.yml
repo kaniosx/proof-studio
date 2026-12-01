@@ -1,0 +1,4 @@
+square:
+  project: goldbach
+  title: Squares are non-negative
+  statement: For every real $x$, $x^2 \geq 0$.

@@ -1,0 +1,20 @@
+module StatementRenderingHelper
+  MARKDOWN_OPTIONS = {
+    render: { unsafe: false },
+    extension: { math_dollars: true }
+  }.freeze
+
+  ALLOWED_TAGS = %w[
+    p br hr em strong a code pre span blockquote ul ol li
+    h1 h2 h3 h4 h5 h6 table thead tbody tr th td
+  ].freeze
+
+  # data-math-style marks the math spans the KaTeX Stimulus controller renders;
+  # Rails' default sanitize allowlist would strip it.
+  ALLOWED_ATTRIBUTES = %w[data-math-style href title].freeze
+
+  def render_statement(markdown)
+    html = Commonmarker.to_html(markdown, options: MARKDOWN_OPTIONS)
+    sanitize(html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
+  end
+end

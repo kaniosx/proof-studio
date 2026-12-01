@@ -1,0 +1,30 @@
+<% content_for :title, "New document" %>
+
+<p class="mb-2"><%= link_to "← #{@project.name}", @project, class: "text-gray-600" %></p>
+
+<h1 class="mb-6 text-2xl font-bold">New document</h1>
+
+<%= form_with model: [ @project, @research_document ], class: "space-y-4" do |form| %>
+  <%= render "shared/form_errors", record: @research_document %>
+
+  <div>
+    <%= form.label :title, class: "block font-medium" %>
+    <%= form.text_field :title, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= form.label :statement, class: "block font-medium" %>
+    <p class="text-sm text-gray-600">Markdown with LaTeX math, e.g. <code>$x^2$</code>.</p>
+    <%= form.text_area :statement, rows: 8, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2 font-mono" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block font-medium" %>
+    <%= form.text_area :description, rows: 3, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= form.submit "Create document", class: "rounded bg-blue-600 px-4 py-2 text-white" %>
+    <%= link_to "Cancel", @project, class: "text-gray-600" %>
+  </div>
+<% end %>

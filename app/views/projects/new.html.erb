@@ -1,0 +1,22 @@
+<% content_for :title, "New project" %>
+
+<h1 class="mb-6 text-2xl font-bold">New project</h1>
+
+<%= form_with model: @project, class: "space-y-4" do |form| %>
+  <%= render "shared/form_errors", record: @project %>
+
+  <div>
+    <%= form.label :name, class: "block font-medium" %>
+    <%= form.text_field :name, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block font-medium" %>
+    <%= form.text_area :description, rows: 3, class: "mt-1 w-full rounded border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= form.submit "Create project", class: "rounded bg-blue-600 px-4 py-2 text-white" %>
+    <%= link_to "Cancel", projects_path, class: "text-gray-600" %>
+  </div>
+<% end %>

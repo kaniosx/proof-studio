@@ -1,0 +1,13 @@
+<% content_for :title, @research_document.title %>
+
+<p class="mb-2"><%= link_to "← #{@project.name}", @project, class: "text-gray-600" %></p>
+
+<h1 class="mb-6 text-2xl font-bold"><%= @research_document.title %></h1>
+
+<% if @research_document.description.present? %>
+  <p class="mb-6 whitespace-pre-line text-gray-700"><%= @research_document.description %></p>
+<% end %>
+
+<section id="statement" class="space-y-3" data-controller="math">
+  <%= render_statement(@research_document.statement) %>
+</section>
