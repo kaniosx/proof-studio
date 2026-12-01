@@ -1,11 +1,13 @@
 module StatementRenderingHelper
+  # math_dollars turns $…$ / $$…$$ into spans; math_dollars_block turns
+  # multiline $$ blocks into <div data-math-style="display">.
   MARKDOWN_OPTIONS = {
     render: { unsafe: false },
-    extension: { math_dollars: true }
+    extension: { math_dollars: true, math_dollars_block: true }
   }.freeze
 
   ALLOWED_TAGS = %w[
-    p br hr em strong a code pre span blockquote ul ol li
+    p br hr em strong a code pre span div blockquote ul ol li
     h1 h2 h3 h4 h5 h6 table thead tbody tr th td
   ].freeze
 
