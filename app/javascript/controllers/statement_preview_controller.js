@@ -28,10 +28,22 @@ export default class extends Controller {
         body: new URLSearchParams({ statement: this.inputTarget.value }),
         signal: this.abortController.signal
       })
-      if (response.ok) this.outputTarget.innerHTML = await response.text()
+      if (response.ok) {
+        this.outputTarget.innerHTML = await response.text()
+      } else {
+        this.showUnavailable(`HTTP ${response.status}`)
+      }
     } catch (error) {
       if (error.name !== "AbortError") throw error
     }
+  }
+
+  // Replaces the stale preview so it never looks current after a failed request.
+  showUnavailable(reason) {
+    const message = document.createElement("p")
+    message.className = "text-sm text-gray-500"
+    message.textContent = `Preview unavailable (${reason}). Keep typing to retry.`
+    this.outputTarget.replaceChildren(message)
   }
 
   get csrfToken() {
