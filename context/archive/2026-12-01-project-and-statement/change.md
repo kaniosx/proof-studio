@@ -4,10 +4,10 @@ title: Project and statement (tracer)
 type: feature
 effort: proof-workspace-mvp
 slice: 1
-status: implementing
+status: archived
 created: 2026-12-01
 updated: 2026-12-01
-archived_at: null
+archived_at: 2026-12-01
 ---
 
 ## Notes

@@ -30,3 +30,7 @@ Order: dependency first, then risk first. The frame requires reaching a working 
 - change: project-organisation
 - why: needs only Slice 1 but is the lowest-risk polish, so it comes last: rename and archive projects, subject tags, project dashboard.
 - next: `/dx-new proof-workspace-mvp 6`
+### Slice 7: Publish to GitHub
+- change: publish-to-github
+- why: needs only Slice 1 and carries no product risk, so it has no fixed place in the order and can be pulled forward at any time; doing it early gives an off-machine backup. The repo currently has no remote. Create the GitHub repository and push `main`, check that no secrets are committed (`config/master.key` stays ignored), and run `bin/ci` in GitHub Actions (the generated `.github/` was removed in Slice 1). Open decision: public or private repository.
+- next: `/dx-new proof-workspace-mvp 7`

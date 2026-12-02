@@ -20,7 +20,7 @@ Additive only, on a fresh database. No existing rows, so no data migration and n
 ## Assumptions
 - **Stack from `docs/ARCHITECTURE.md`**: Rails (current stable on the installed Ruby 4.0), Hotwire, Tailwind, importmap (no Node build step), and SQLite as chosen in the interview. Solid Queue is not needed until AI slices.
 - **The app runs natively** (`bin/dev`), not in Docker. It is local-only and SQLite needs no services.
-- **`git init` is part of Phase 1**, since the folder is not a repository yet and `## Progress` records commit SHAs. "CI" from ROADMAP Phase 0 means the `bin/ci` / `config/ci.rb` that Rails 8.1 generates (tests + rubocop + brakeman), run locally. There is no remote to run hosted CI.
+- **The repository was created before Phase 1** (`git init` on `main`, initial commit `71c84e7` with `docs/` and `context/`), because `/dx-implement` needs git before any phase runs. Phase 1 then generated the app with `--skip-git` so the existing `.gitignore` was kept. Other in-run deviations are recorded in `handoff.md`. "CI" from ROADMAP Phase 0 means the `bin/ci` / `config/ci.rb` that Rails 8.1 generates (tests + rubocop + brakeman), run locally. There is no remote to run hosted CI.
 - **The model is named `ResearchDocument`** (per DOMAIN_MODEL) but labelled "Document" in the UI.
 - **Deferred to later slices**: document `status`/`subject`, project archive/rename/tags/dashboard polish (Slice 6). Deleting documents and projects is not in this slice; a project needs only a plain list and a show page listing its documents for navigation.
 - **Markdown via `commonmarker`** with the math extension from Phase 1 on. If its output shape differs from expectations, adapt the Stimulus selector rather than adding a second parser.
@@ -42,11 +42,11 @@ Additive only, on a fresh database. No existing rows, so no data migration and n
 ## Phases
 ### Phase 1: App foundation + create project and document (tracer)
 Depends on: none
-- `git init`.
+- ~~`git init`~~ (done before Phase 1; see Assumptions).
 - `rails new` with SQLite, Tailwind and importmap; use the generated `bin/ci` / `config/ci.rb` (tests, rubocop, brakeman), trimming steps that don't apply, such as a remote signoff step.
 - Create Project and ResearchDocument with their migrations, validations and nested routes.
 - Pages: list projects, create a project, project page with its documents, create a document, document page showing the statement.
-- Render the statement through commonmarker with `math_dollars` (`unsafe: false`) and a Stimulus controller that renders `[data-math-style]` spans with KaTeX (inline case only for now). This is the final rendering path, which Phase 2 hardens rather than replaces.
+- Render the statement through commonmarker with `math_dollars` (`unsafe: false`), then Rails `sanitize` with the explicit allowlist (moved here from Phase 2 per plan-review F2), and a Stimulus controller that renders `[data-math-style]` spans with KaTeX (inline case only for now). This is the final rendering path, which Phase 2 hardens rather than replaces.
 - Vendor KaTeX: pin the JS with importmap, and copy `dist/katex.min.css` and `dist/fonts/` from the same pinned version into `vendor/` (served by Propshaft, relative font URLs intact). Link the stylesheet in the layout.
 - Happy path: create a project, create a document with `$x^2$`, and see rendered math. Negative path: a blank statement is rejected with a visible error and nothing is saved.
 - Tests: `test/models/project_test.rb`, `test/models/research_document_test.rb`, `test/integration/research_documents_flow_test.rb`, `test/system/statement_rendering_test.rb`.
@@ -66,34 +66,45 @@ Depends on: 2
 - The edit form is also rejected on a blank statement.
 - Tests: `test/integration/research_documents_flow_test.rb` (edit + preview endpoint), `test/system/statement_preview_test.rb`.
 
+### Phase 4: Math favicon (follow-up requested by the Owner)
+Depends on: 3
+- Replace the generated Rails icons (`public/icon.svg`, `public/icon.png`) with a math mark: a white sigma (Σ), drawn as a stroked path rather than text, on a rounded blue-600 square. The PNG is rendered from the SVG at 512×512. The layout's existing `<link rel="icon">` tags stay as they are.
+- Tests: none (static assets); verified by serving the files.
+
 ## Progress
 > `- [ ]` pending, `- [x]` done. Append ` — <short-sha>` when a step lands in a commit.
 
 ### Phase 1: App foundation + create project and document (tracer)
 #### Automated
-- [ ] 1.1 `bin/rails db:migrate` applies cleanly on a fresh SQLite database and `db:rollback STEP=2` reverts it
-- [ ] 1.2 Model tests pass: `test/models/project_test.rb`, `test/models/research_document_test.rb`
-- [ ] 1.3 Integration test passes: create project → create document; blank statement rejected and nothing persisted (`test/integration/research_documents_flow_test.rb`)
-- [ ] 1.4 System test passes: `$x^2$` renders as KaTeX markup (`test/system/statement_rendering_test.rb`)
-- [ ] 1.5 `bin/ci` runs (tests, rubocop, brakeman) green
+- [x] 1.1 `bin/rails db:migrate` applies cleanly on a fresh SQLite database and `db:rollback STEP=2` reverts it — d5a0c7c
+- [x] 1.2 Model tests pass: `test/models/project_test.rb`, `test/models/research_document_test.rb` — d5a0c7c
+- [x] 1.3 Integration test passes: create project → create document; blank statement rejected and nothing persisted (`test/integration/research_documents_flow_test.rb`) — d5a0c7c
+- [x] 1.4 System test passes: `$x^2$` renders as KaTeX markup (`test/system/statement_rendering_test.rb`) — d5a0c7c
+- [x] 1.5 `bin/ci` runs (tests, rubocop, brakeman) green — d5a0c7c
 #### Manual
-- [ ] 1.6 (agent-runnable) `bin/dev` starts; in a browser, create a project and a document and see rendered math
-- [ ] 1.7 (agent-runnable) `git status` shows `config/master.key` ignored and no secrets tracked
-- [ ] 1.8 (agent-runnable) The browser network log on a document page shows no 404s for KaTeX CSS or fonts
+- [x] 1.6 (agent-runnable) `bin/dev` starts; in a browser, create a project and a document and see rendered math — d5a0c7c
+- [x] 1.7 (agent-runnable) `git status` shows `config/master.key` ignored and no secrets tracked — d5a0c7c
+- [x] 1.8 (agent-runnable) The browser network log on a document page shows no 404s for KaTeX CSS or fonts — d5a0c7c
 
 ### Phase 2: Harden Markdown + math rendering
 #### Automated
-- [ ] 2.1 Helper tests pass: Markdown rendered, math spans emitted, `_` and `\\` intact inside math, `data-math-style` survives sanitising, raw HTML stripped (`test/helpers/statement_rendering_helper_test.rb`)
-- [ ] 2.2 System tests pass: display math renders, single-line `$$…$$` and a multiline `$$` block; invalid LaTeX shows inline error while the rest renders; injected `<script>` does not execute (`test/system/statement_rendering_test.rb`)
+- [x] 2.1 Helper tests pass: Markdown rendered, math spans emitted, `_` and `\\` intact inside math, `data-math-style` survives sanitising, raw HTML stripped (`test/helpers/statement_rendering_helper_test.rb`) — 05c00fb
+- [x] 2.2 System tests pass: display math renders, single-line `$$…$$` and a multiline `$$` block; invalid LaTeX shows inline error while the rest renders; injected `<script>` does not execute (`test/system/statement_rendering_test.rb`) — 05c00fb
 #### Manual
-- [ ] 2.3 (agent-runnable) Statement with mixed Markdown, inline and display math renders correctly in the browser
-- [ ] 2.4 (user-only) Rendered math looks right typographically (fonts load, sizing, spacing)
+- [x] 2.3 (agent-runnable) Statement with mixed Markdown, inline and display math renders correctly in the browser — 05c00fb
+- [x] 2.4 (user-only) Rendered math looks right typographically (fonts load, sizing, spacing) — ticked on say-so
 
 ### Phase 3: Edit with live preview
 #### Automated
-- [ ] 3.1 Integration tests pass: edit updates the document; blank statement on edit rejected; preview endpoint returns rendered HTML (`test/integration/research_documents_flow_test.rb`)
-- [ ] 3.2 System test passes: typing in the statement field updates the preview with rendered math (`test/system/statement_preview_test.rb`)
-- [ ] 3.3 Full suite green via `bin/ci`
+- [x] 3.1 Integration tests pass: edit updates the document; blank statement on edit rejected; preview endpoint returns rendered HTML (`test/integration/research_documents_flow_test.rb`) — 48ee984
+- [x] 3.2 System test passes: typing in the statement field updates the preview with rendered math (`test/system/statement_preview_test.rb`) — 48ee984
+- [x] 3.3 Full suite green via `bin/ci` — 48ee984
 #### Manual
-- [ ] 3.4 (agent-runnable) Live preview updates while typing in the browser without page reload
-- [ ] 3.5 (user-only) Preview responsiveness feels acceptable while writing a real statement
+- [x] 3.4 (agent-runnable) Live preview updates while typing in the browser without page reload — 48ee984
+- [x] 3.5 (user-only) Preview responsiveness feels acceptable while writing a real statement — ticked on say-so
+
+### Phase 4: Math favicon (follow-up requested by the Owner)
+#### Automated
+- [x] 4.1 `/icon.svg` and `/icon.png` are served with 200 and the expected content types; the PNG is 512×512 — 4096f18
+#### Manual
+- [x] 4.2 (user-only) The favicon reads well in the browser tab — ticked on say-so
